@@ -13,6 +13,8 @@ participant ReservationService as RS
 participant Book as B
 participant ReservationNotifier as RN
 participant LibraryRepository as RP
+participant LibraryData as D
+participant BookState as ST
 
 User -> UI : Select reserve book
 User -> UI : Enter member ID and book ID
@@ -36,6 +38,8 @@ else Valid member and book
 
     RS -> B : getState()
     B --> RS : current state
+    RS -> ST : getBookStatus()
+    ST --> RS : BookStatus
 
     alt Book is available
 
@@ -56,7 +60,7 @@ else Valid member and book
         else Valid reservation
 
             RS -> RS : Create reservation with WAITING status
-            RS -> RS : Add reservation to LibraryData
+            RS -> D : addReservation(reservation)
 
             RS -> RN : subscribe(bookId, member)
             RN --> RS : Subscription registered

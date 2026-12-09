@@ -2,6 +2,8 @@
 actor Member
 participant LibraryMenu as UI
 participant LibraryFacade as F
+participant MemberService as MS
+participant CatalogService as CS
 participant LoanService as L
 participant Loan
 participant Book
@@ -11,6 +13,10 @@ participant "Waiting Member" as W
 participant LibraryRepository as Repo
 Member -> UI : Return book
 UI -> F : returnBook(memberId, bookId)
+F -> MS : findMember(memberId)
+MS --> F : member
+F -> CS : findBook(bookId)
+CS --> F : book
 F -> L : returnBook(member, book)
 L -> L : findActiveLoan(member, book)
 alt Valid loan
@@ -25,6 +31,7 @@ R -> N : notifyObserver(bookId, member, message)
 N -> W : update(message)
 end
 L --> F : fine
+F -> F : saveData()
 F -> Repo : save(libraryData)
 F --> UI : fine
 else Invalid loan
