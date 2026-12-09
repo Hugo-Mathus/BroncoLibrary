@@ -79,11 +79,10 @@ public final class FileStorageAdapter implements LibraryRepository {
             };
             Book book = new BookBuilder().setId(row.id()).setIsbn(row.isbn()).setTitle(row.title())
                     .setAuthor(row.author()).setPublisher(row.publisher()).setPublicationYear(row.year()).build(factory);
-            book.setState(switch (row.state()) {
-                case "AVAILABLE" -> new AvailableState();
-                case "BORROWED" -> new BorrowedState();
-                case "RESERVED" -> new ReservedState();
-                default -> throw new IllegalArgumentException("Unknown book state.");
+            book.setState(switch (BookStatus.valueOf(row.state())) {
+                case AVAILABLE -> new AvailableState();
+                case BORROWED -> new BorrowedState();
+                case RESERVED -> new ReservedState();
             });
             if (row.archived()) book.archive();
             if (books.putIfAbsent(book.getId(), book) != null) throw new IllegalArgumentException("Duplicate book.");

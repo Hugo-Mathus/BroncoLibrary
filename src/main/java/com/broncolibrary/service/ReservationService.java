@@ -1,6 +1,7 @@
 package com.broncolibrary.service;
 
 import com.broncolibrary.model.*;
+import com.broncolibrary.state.BookStatus;
 import com.broncolibrary.observer.ReservationNotifier;
 import java.time.*;
 import java.util.*;
@@ -24,7 +25,7 @@ public final class ReservationService {
     }
 
     public Reservation reserveBook(Member member, Book book) {
-        if (book.isArchived() || book.getState().getStatus().equals("AVAILABLE"))
+        if (book.isArchived() || book.getState().getBookStatus() == BookStatus.AVAILABLE)
             throw new IllegalStateException("Book is not eligible for reservation.");
         if (getReservations(book).stream().anyMatch(r -> r.getMember() == member && r.isActive())
                 || libraryData.getLoans().stream().anyMatch(l -> l.getBook() == book && l.getMember() == member && l.isActive()))
@@ -49,11 +50,11 @@ public final class ReservationService {
 
     public boolean canBorrow(Member member, Book book) {
         if (book.isArchived()) return false;
-        return switch (book.getState().getStatus()) {
-            case "AVAILABLE" -> true;
-            case "RESERVED" -> getReservations(book).stream().anyMatch(r -> r.getMember() == member
+        return switch (book.getState().getBookStatus()) {
+            case AVAILABLE -> true;
+            case RESERVED -> getReservations(book).stream().anyMatch(r -> r.getMember() == member
                     && r.getStatus() == ReservationStatus.READY);
-            default -> false;
+            case BORROWED -> false;
         };
     }
 

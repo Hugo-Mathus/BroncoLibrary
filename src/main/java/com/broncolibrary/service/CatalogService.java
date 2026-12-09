@@ -1,6 +1,7 @@
 package com.broncolibrary.service;
 
 import com.broncolibrary.model.*;
+import com.broncolibrary.state.BookStatus;
 import java.util.*;
 
 public final class CatalogService {
@@ -9,7 +10,7 @@ public final class CatalogService {
 
     public void addBook(Book book) {
         Objects.requireNonNull(book);
-        if (book.isArchived() || !book.getState().getStatus().equals("AVAILABLE"))
+        if (book.isArchived() || book.getState().getBookStatus() != BookStatus.AVAILABLE)
             throw new IllegalArgumentException("New book must be available.");
         if (libraryData.getBooks().stream().anyMatch(b -> b.getId().equals(book.getId())))
             throw new IllegalArgumentException("Duplicate book ID.");

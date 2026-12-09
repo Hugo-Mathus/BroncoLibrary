@@ -6,5 +6,6 @@ public interface BookState {
     void borrow(Book book);
     void returnBook(Book book, boolean hasReservations);
     void releaseReservation(Book book);
-    String getStatus();
+    BookStatus getBookStatus();
+    default String getStatus() { return getBookStatus().name(); }
 }
