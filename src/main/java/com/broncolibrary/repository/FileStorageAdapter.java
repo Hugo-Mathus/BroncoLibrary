@@ -49,62 +49,87 @@ public final class FileStorageAdapter implements LibraryRepository {
 
     private LibraryData deserialize(String content) {
         try {
-            Snapshot snapshot = gson.fromJson(content, Snapshot.class);
-            if (snapshot == null || snapshot.version() != 1)
-                throw new IllegalArgumentException("Unsupported data format.");
+            Snapshot snapshot = parseSnapshot(content);
             LibraryData data = new LibraryData();
-            Map<String, Book> books = new HashMap<>();
-            Map<String, Member> members = new HashMap<>();
-            for (BookRow row : snapshot.books()) {
-                BookFactory factory = switch (row.type()) {
-                    case "Textbook" -> new TextbookFactory();
-                    case "Novel" -> new NovelFactory();
-                    case "Magazine" -> new MagazineFactory();
-                    default -> throw new IllegalArgumentException("Unknown book type.");
-                };
-                Book book = new BookBuilder().setId(row.id()).setIsbn(row.isbn()).setTitle(row.title())
-                        .setAuthor(row.author()).setPublisher(row.publisher()).setPublicationYear(row.year()).build(factory);
-                book.setState(switch (row.state()) {
-                    case "AVAILABLE" -> new AvailableState();
-                    case "BORROWED" -> new BorrowedState();
-                    case "RESERVED" -> new ReservedState();
-                    default -> throw new IllegalArgumentException("Unknown book state.");
-                });
-                if (row.archived()) book.archive();
-                if (books.putIfAbsent(book.getId(), book) != null) throw new IllegalArgumentException("Duplicate book.");
-                data.getBooks().add(book);
-            }
-            for (MemberRow row : snapshot.members()) {
-                BorrowingStrategy strategy = switch (row.type()) {
-                    case "StudentBorrowingStrategy" -> new StudentBorrowingStrategy();
-                    case "FacultyBorrowingStrategy" -> new FacultyBorrowingStrategy();
-                    default -> throw new IllegalArgumentException("Unknown borrowing policy.");
-                };
-                Member member = new Member(row.id(), row.name(), row.email(), strategy);
-                row.notifications().forEach(member::update);
-                if (members.putIfAbsent(member.getId(), member) != null) throw new IllegalArgumentException("Duplicate member.");
-                data.getMembers().add(member);
-            }
-            for (LoanRow row : snapshot.loans()) {
-                Loan loan = new Loan(row.id(), books.get(row.bookId()), members.get(row.memberId()),
-                        LocalDate.parse(row.borrowed()), LocalDate.parse(row.due()), row.rate());
-                if (row.returned() != null) loan.close(LocalDate.parse(row.returned()));
-                data.getLoans().add(loan);
-            }
-            for (ReservationRow row : snapshot.reservations()) {
-                Reservation r = new Reservation(row.id(), books.get(row.bookId()), members.get(row.memberId()),
-                        LocalDate.parse(row.date()));
-                switch (ReservationStatus.valueOf(row.status())) {
-                    case READY -> r.markReady();
-                    case FULFILLED -> { r.markReady(); r.fulfill(); }
-                    case CANCELLED -> r.cancel();
-                    case WAITING -> { }
-                }
-                data.getReservations().add(r);
-            }
+            Map<String, Book> books = restoreBooks(snapshot, data);
+            Map<String, Member> members = restoreMembers(snapshot, data);
+            restoreLoans(snapshot, data, books, members);
+            restoreReservations(snapshot, data, books, members);
             return data;
         } catch (RuntimeException e) {
             throw new IllegalStateException("Invalid library data; original file was not overwritten.", e);
+        }
+    }
+
+    private Snapshot parseSnapshot(String content) {
+        Snapshot snapshot = gson.fromJson(content, Snapshot.class);
+        if (snapshot == null || snapshot.version() != 1)
+            throw new IllegalArgumentException("Unsupported data format.");
+        return snapshot;
+    }
+
+    private Map<String, Book> restoreBooks(Snapshot snapshot, LibraryData data) {
+        Map<String, Book> books = new HashMap<>();
+        for (BookRow row : snapshot.books()) {
+            BookFactory factory = switch (row.type()) {
+                case "Textbook" -> new TextbookFactory();
+                case "Novel" -> new NovelFactory();
+                case "Magazine" -> new MagazineFactory();
+                default -> throw new IllegalArgumentException("Unknown book type.");
+            };
+            Book book = new BookBuilder().setId(row.id()).setIsbn(row.isbn()).setTitle(row.title())
+                    .setAuthor(row.author()).setPublisher(row.publisher()).setPublicationYear(row.year()).build(factory);
+            book.setState(switch (row.state()) {
+                case "AVAILABLE" -> new AvailableState();
+                case "BORROWED" -> new BorrowedState();
+                case "RESERVED" -> new ReservedState();
+                default -> throw new IllegalArgumentException("Unknown book state.");
+            });
+            if (row.archived()) book.archive();
+            if (books.putIfAbsent(book.getId(), book) != null) throw new IllegalArgumentException("Duplicate book.");
+            data.getBooks().add(book);
+        }
+        return books;
+    }
+
+    private Map<String, Member> restoreMembers(Snapshot snapshot, LibraryData data) {
+        Map<String, Member> members = new HashMap<>();
+        for (MemberRow row : snapshot.members()) {
+            BorrowingStrategy strategy = switch (row.type()) {
+                case "StudentBorrowingStrategy" -> new StudentBorrowingStrategy();
+                case "FacultyBorrowingStrategy" -> new FacultyBorrowingStrategy();
+                default -> throw new IllegalArgumentException("Unknown borrowing policy.");
+            };
+            Member member = new Member(row.id(), row.name(), row.email(), strategy);
+            row.notifications().forEach(member::update);
+            if (members.putIfAbsent(member.getId(), member) != null) throw new IllegalArgumentException("Duplicate member.");
+            data.getMembers().add(member);
+        }
+        return members;
+    }
+
+    private void restoreLoans(Snapshot snapshot, LibraryData data,
+                              Map<String, Book> books, Map<String, Member> members) {
+        for (LoanRow row : snapshot.loans()) {
+            Loan loan = new Loan(row.id(), books.get(row.bookId()), members.get(row.memberId()),
+                    LocalDate.parse(row.borrowed()), LocalDate.parse(row.due()), row.rate());
+            if (row.returned() != null) loan.close(LocalDate.parse(row.returned()));
+            data.getLoans().add(loan);
+        }
+    }
+
+    private void restoreReservations(Snapshot snapshot, LibraryData data,
+                                     Map<String, Book> books, Map<String, Member> members) {
+        for (ReservationRow row : snapshot.reservations()) {
+            Reservation r = new Reservation(row.id(), books.get(row.bookId()), members.get(row.memberId()),
+                    LocalDate.parse(row.date()));
+            switch (ReservationStatus.valueOf(row.status())) {
+                case READY -> r.markReady();
+                case FULFILLED -> { r.markReady(); r.fulfill(); }
+                case CANCELLED -> r.cancel();
+                case WAITING -> { }
+            }
+            data.getReservations().add(r);
         }
     }
 }
