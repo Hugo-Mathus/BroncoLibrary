@@ -1,17 +1,42 @@
 package com.broncolibrary.unit;
 
+import com.broncolibrary.builder.BookBuilder;
+import com.broncolibrary.factory.TextbookFactory;
 import com.broncolibrary.model.Book;
-import com.broncolibrary.model.Textbook;
-import com.broncolibrary.state.AvailableState;
-
+import com.broncolibrary.state.*;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class BookStateTest {
+class BookStateTest {
+    private Book book() {
+        return new BookBuilder().setId("B1").setIsbn("ISBN1").setTitle("Clean Code")
+                .setAuthor("Robert Martin").build(new TextbookFactory());
+    }
 
-    @Test
-    public void testInitialState() {
-        Book book = new Textbook();
+    @Test void testInitialState() { assertInstanceOf(AvailableState.class, book().getState()); }
+    @Test void borrowAndReturn() {
+        Book book = book();
+        book.borrow();
+        assertInstanceOf(BorrowedState.class, book.getState());
+        book.returnBook(false);
         assertInstanceOf(AvailableState.class, book.getState());
+    }
+    @Test void reservationTransitions() {
+        Book book = book();
+        book.borrow();
+        book.returnBook(true);
+        assertInstanceOf(ReservedState.class, book.getState());
+        book.borrow();
+        book.returnBook(true);
+        book.releaseReservation();
+        assertInstanceOf(AvailableState.class, book.getState());
+    }
+    @Test void rejectsInvalidOperations() {
+        Book book = book();
+        assertThrows(IllegalStateException.class, () -> book.returnBook(false));
+        assertThrows(IllegalStateException.class, book::releaseReservation);
+        book.borrow();
+        assertThrows(IllegalStateException.class, book::borrow);
+        assertThrows(IllegalStateException.class, book::releaseReservation);
     }
 }

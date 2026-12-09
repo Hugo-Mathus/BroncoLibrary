@@ -1,5 +1,7 @@
 package com.broncolibrary.model;
 
-public class Textbook extends Book {
+import com.broncolibrary.builder.BookBuilder;
 
+public final class Textbook extends Book {
+    public Textbook(BookBuilder builder) { super(builder); }
 }
