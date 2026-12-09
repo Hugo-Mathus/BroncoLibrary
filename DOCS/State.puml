@@ -4,12 +4,22 @@ interface BookState {
 +returnBook(book: Book, hasReservations: boolean): void
 +releaseReservation(book: Book): void
 +getStatus(): String
++getBookStatus(): BookStatus
++canBorrow(hasReadyReservation: boolean): boolean
+}
+enum BookStatus {
+ AVAILABLE
+ BORROWED
+ RESERVED
 }
 abstract class Book
 class AvailableState
 class BorrowedState
 class ReservedState
 Book --> BookState
+BookState ..> BookStatus
+class ReservationService
+ReservationService ..> BookState : delegates eligibility
 BookState <|.. AvailableState
 BookState <|.. BorrowedState
 BookState <|.. ReservedState
@@ -18,4 +28,7 @@ BorrowedState ..> AvailableState
 BorrowedState ..> ReservedState
 ReservedState ..> AvailableState
 ReservedState ..> BorrowedState
+note right of AvailableState : canBorrow = true
+note right of BorrowedState : canBorrow = false
+note right of ReservedState : canBorrow = hasReadyReservation
 @enduml

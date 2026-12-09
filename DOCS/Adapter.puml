@@ -12,6 +12,7 @@ interface LibraryRepository {
 
 class FileStorageAdapter {
     - storage: FileStorage
+    - gson: Gson
 
     + FileStorageAdapter(storage: FileStorage)
     + save(data: LibraryData): void
@@ -19,6 +20,11 @@ class FileStorageAdapter {
 
     - serialize(data: LibraryData): String
     - deserialize(content: String): LibraryData
+    - parseSnapshot(content: String): Snapshot
+    - restoreBooks(snapshot: Snapshot, data: LibraryData): Map<String, Book>
+    - restoreMembers(snapshot: Snapshot, data: LibraryData): Map<String, Member>
+    - restoreLoans(snapshot: Snapshot, data: LibraryData, books: Map, members: Map): void
+    - restoreReservations(snapshot: Snapshot, data: LibraryData, books: Map, members: Map): void
 }
 
 class FileStorage {
@@ -36,6 +42,10 @@ class LibraryData {
     - loans: List<Loan>
     - reservations: List<Reservation>
 
+    + addBook(book: Book): void
+    + addMember(member: Member): void
+    + addLoan(loan: Loan): void
+    + addReservation(reservation: Reservation): void
     + getBooks(): List<Book>
     + getMembers(): List<Member>
     + getLoans(): List<Loan>
@@ -59,4 +69,19 @@ LibraryFacade --> LibraryData
 
 LibraryRepository ..> LibraryData
 
+class Gson
+class Snapshot <<record>>
+class BookRow <<record>>
+class MemberRow <<record>>
+class LoanRow <<record>>
+class ReservationRow <<record>>
+FileStorageAdapter --> Gson
+FileStorageAdapter ..> Snapshot
+Snapshot *-- BookRow
+Snapshot *-- MemberRow
+Snapshot *-- LoanRow
+Snapshot *-- ReservationRow
+note right of LibraryData
+ Getters return unmodifiable snapshots.
+end note
 @enduml
