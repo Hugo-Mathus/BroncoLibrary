@@ -15,6 +15,7 @@ participant ReservationService as RS
 participant Book as B
 participant BookState as ST
 participant LibraryRepository as RP
+participant LibraryData as D
 
 User -> UI : Select borrow book
 User -> UI : Enter member ID and book ID
@@ -42,6 +43,8 @@ else Valid member and book
     BS --> LS : borrowing limit
 
     LS -> RS : canBorrow(member, book)
+    RS -> ST : canBorrow(hasReadyReservation)
+    ST --> RS : allowed
     RS --> LS : eligibility
 
     alt Borrowing limit reached or book unavailable
@@ -64,7 +67,8 @@ else Valid member and book
         ST --> B : Complete
         B --> LS : Complete
 
-        LS -> LS : Create and record loan
+        LS -> LS : Create loan with date from Clock
+        LS -> D : addLoan(loan)
 
         LS -> RS : fulfillReservation(member, book)
         RS --> LS : Complete

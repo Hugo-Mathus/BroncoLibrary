@@ -35,7 +35,13 @@ class LibraryFacade {
     + getReservations(): List<Reservation>
     + getNotifications(memberId: String): List<String>
 
+    - clock: Clock
+    - usable: boolean
+    + getAllMembers(): List<Member>
     - saveData(): void
+    - initialize(data: LibraryData): void
+    - checkUsable(): void
+    - change(operation: Supplier<T>): T
 }
 
 class CatalogService {
@@ -59,19 +65,21 @@ class MemberService {
 class LoanService {
     - libraryData: LibraryData
     - reservationService: ReservationService
+    - clock: Clock
 
     + borrowBook(member: Member, book: Book): Loan
     + returnBook(member: Member, book: Book): BigDecimal
     + getActiveLoans(): List<Loan>
     + getBorrowingHistory(memberId: String): List<Loan>
 
-    - countActiveLoans(member: Member): int
+    - countActiveLoans(member: Member): long
     - findActiveLoan(member: Member, book: Book): Loan
 }
 
 class ReservationService {
     - libraryData: LibraryData
     - notifier: ReservationNotifier
+    - clock: Clock
 
     + reserveBook(member: Member, book: Book): Reservation
     + cancelReservation(member: Member, book: Book): void
@@ -81,7 +89,9 @@ class ReservationService {
     + getReservations(book: Book): List<Reservation>
     + getReservations(): List<Reservation>
 
-    - findNextReservation(book: Book): Reservation
+    + hasWaitingReservations(book: Book): boolean
+    - findNextReservation(book: Book): Optional<Reservation>
+    - makeReady(reservation: Reservation): void
 }
 
 class LibraryData {
@@ -90,6 +100,10 @@ class LibraryData {
     - loans: List<Loan>
     - reservations: List<Reservation>
 
+    + addBook(book: Book): void
+    + addMember(member: Member): void
+    + addLoan(loan: Loan): void
+    + addReservation(reservation: Reservation): void
     + getBooks(): List<Book>
     + getMembers(): List<Member>
     + getLoans(): List<Loan>
@@ -140,4 +154,14 @@ LibraryData "1" o--> "0..*" Member
 LibraryData "1" o--> "0..*" Loan
 LibraryData "1" o--> "0..*" Reservation
 
+interface BookState
+class Clock
+ReservationService ..> BookState : delegates borrowing eligibility
+LoanService --> Clock
+ReservationService --> Clock
+LibraryFacade --> Clock
+note right of LibraryData
+ Getters return unmodifiable list snapshots.
+ Mutations use dedicated add methods.
+end note
 @enduml

@@ -21,7 +21,8 @@ if (Member exists?) then (Yes)
 
         else (No)
 
-            :Check book state and reservation eligibility;
+            :Check archival and ready reservation;
+            :Delegate eligibility to BookState.canBorrow();
 
             if (Member eligible to borrow?) then (Yes)
 
@@ -29,9 +30,9 @@ if (Member exists?) then (Yes)
                 :Retrieve daily fine rate;
                 :Calculate due date;
 
+                :Create loan using Clock date;
                 :Change book state to BORROWED;
-                :Create loan;
-                :Add loan to LibraryData;
+                :LibraryData.addLoan(loan);
 
                 if (Member has a ready reservation?) then (Yes)
 
@@ -55,7 +56,7 @@ if (Member exists?) then (Yes)
                     if (Reservation is valid?) then (Yes)
 
                         :Create reservation with WAITING status;
-                        :Add reservation to waiting queue;
+                        :LibraryData.addReservation(reservation);
                         :Subscribe member as observer;
                         :Save library data;
                         :Display reservation confirmation;
