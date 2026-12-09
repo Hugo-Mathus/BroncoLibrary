@@ -11,7 +11,7 @@ public final class MemberService {
         Objects.requireNonNull(member);
         if (libraryData.getMembers().stream().anyMatch(m -> m.getId().equals(member.getId())))
             throw new IllegalArgumentException("Duplicate member ID.");
-        libraryData.getMembers().add(member);
+        libraryData.addMember(member);
     }
 
     public Member findMember(String id) {

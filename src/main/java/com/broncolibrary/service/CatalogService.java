@@ -14,7 +14,7 @@ public final class CatalogService {
             throw new IllegalArgumentException("New book must be available.");
         if (libraryData.getBooks().stream().anyMatch(b -> b.getId().equals(book.getId())))
             throw new IllegalArgumentException("Duplicate book ID.");
-        libraryData.getBooks().add(book);
+        libraryData.addBook(book);
     }
 
     public Book findBook(String id) {

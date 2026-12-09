@@ -31,7 +31,7 @@ public final class LoanService {
         Loan loan = new Loan(UUID.randomUUID().toString(), book, member, today,
                 today.plusDays(strategy.getLoanDays()), strategy.getDailyFineRate());
         book.borrow();
-        libraryData.getLoans().add(loan);
+        libraryData.addLoan(loan);
         reservationService.fulfillReservation(member, book);
         return loan;
     }

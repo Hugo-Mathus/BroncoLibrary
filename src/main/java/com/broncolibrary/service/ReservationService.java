@@ -31,7 +31,7 @@ public final class ReservationService {
                 || libraryData.getLoans().stream().anyMatch(l -> l.getBook() == book && l.getMember() == member && l.isActive()))
             throw new IllegalStateException("Member already holds or reserved this book.");
         Reservation reservation = new Reservation(UUID.randomUUID().toString(), book, member, LocalDate.now(clock));
-        libraryData.getReservations().add(reservation);
+        libraryData.addReservation(reservation);
         notifier.subscribe(book.getId(), member);
         return reservation;
     }

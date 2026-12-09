@@ -86,7 +86,7 @@ public final class FileStorageAdapter implements LibraryRepository {
             });
             if (row.archived()) book.archive();
             if (books.putIfAbsent(book.getId(), book) != null) throw new IllegalArgumentException("Duplicate book.");
-            data.getBooks().add(book);
+            data.addBook(book);
         }
         return books;
     }
@@ -102,7 +102,7 @@ public final class FileStorageAdapter implements LibraryRepository {
             Member member = new Member(row.id(), row.name(), row.email(), strategy);
             row.notifications().forEach(member::update);
             if (members.putIfAbsent(member.getId(), member) != null) throw new IllegalArgumentException("Duplicate member.");
-            data.getMembers().add(member);
+            data.addMember(member);
         }
         return members;
     }
@@ -113,7 +113,7 @@ public final class FileStorageAdapter implements LibraryRepository {
             Loan loan = new Loan(row.id(), books.get(row.bookId()), members.get(row.memberId()),
                     LocalDate.parse(row.borrowed()), LocalDate.parse(row.due()), row.rate());
             if (row.returned() != null) loan.close(LocalDate.parse(row.returned()));
-            data.getLoans().add(loan);
+            data.addLoan(loan);
         }
     }
 
@@ -128,7 +128,7 @@ public final class FileStorageAdapter implements LibraryRepository {
                 case CANCELLED -> r.cancel();
                 case WAITING -> { }
             }
-            data.getReservations().add(r);
+            data.addReservation(r);
         }
     }
 }
