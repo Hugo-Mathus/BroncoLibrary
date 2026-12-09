@@ -29,6 +29,9 @@ class ReservationNotifier {
 
 class ReservationService {
     - notifier: ReservationNotifier
+    - libraryData: LibraryData
+    - clock: Clock
+    - makeReady(reservation: Reservation): void
 
     + reserveBook(member: Member, book: Book): Reservation
     + onBookReturned(book: Book): void
@@ -50,4 +53,8 @@ ReservationNotifier "1" o--> "0..*" BookObserver : subscribers
 ReservationService --> ReservationNotifier : uses
 LoanService --> ReservationService : triggers notification
 
+note right of ReservationService
+  Constructor rebuilds subscriptions for
+  active reservations without notifying again.
+end note
 @enduml

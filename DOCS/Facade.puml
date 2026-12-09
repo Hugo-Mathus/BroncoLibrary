@@ -17,6 +17,9 @@ class LibraryFacade {
     - loanService: LoanService
     - reservationService: ReservationService
     - repository: LibraryRepository
+    - libraryData: LibraryData
+    - clock: Clock
+    - usable: boolean
 
     + addBook(book: Book): void
     + removeBook(bookId: String): void
@@ -36,7 +39,11 @@ class LibraryFacade {
 
     + getNotifications(memberId: String): List<String>
 
+    + getAllMembers(): List<Member>
     - saveData(): void
+    - initialize(data: LibraryData): void
+    - checkUsable(): void
+    - change(operation: Supplier<T>): T
 }
 
 class CatalogService
@@ -54,4 +61,8 @@ LibraryFacade --> LoanService
 LibraryFacade --> ReservationService
 LibraryFacade --> LibraryRepository : saves data
 
+class LibraryData
+class Clock
+LibraryFacade --> LibraryData
+LibraryFacade --> Clock
 @enduml

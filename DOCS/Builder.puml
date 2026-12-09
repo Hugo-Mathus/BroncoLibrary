@@ -21,7 +21,13 @@ class BookBuilder {
     + setPublicationYear(year: int): BookBuilder
 
     + build(factory: BookFactory): Book
-    - validate(): void
+    + validate(): void
+    + getId(): String
+    + getIsbn(): String
+    + getTitle(): String
+    + getAuthor(): String
+    + getPublisher(): String
+    + getPublicationYear(): int
 }
 
 abstract class Book {

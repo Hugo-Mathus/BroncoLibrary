@@ -47,6 +47,7 @@ package "BroncoLibrary.jar - Monolithic Application" {
         interface "LibraryRepository" as Repository
         component "FileStorageAdapter" as Adapter
         component "FileStorage" as Storage
+        component "Gson" as Gson
     }
 
 }
@@ -59,7 +60,8 @@ Librarian --> Menu
 
 ' Presentation
 Main --> Menu
-Main ..> Repository : loads data
+Main ..> Adapter : creates repository
+Main ..> Facade : initializes
 Menu --> Facade
 
 ' Application services
@@ -102,7 +104,8 @@ Reservations --> LibraryData
 LibraryData ..> Domain
 
 ' Persistence
-Facade --> Repository : saves data
+Facade --> Repository : loads and saves data
+Adapter --> Gson : JSON conversion
 Adapter ..|> Repository
 Adapter ..> LibraryData : converts data
 Adapter --> Storage

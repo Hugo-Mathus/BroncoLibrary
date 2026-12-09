@@ -29,7 +29,12 @@ Reserved --> Reserved : cancelReservation()\n[ready reservation cancelled and qu
 
 Reserved --> Available : releaseReservation()\n[last active reservation cancelled]
 
-Available --> [*] : Remove book from catalog
+state "Archived (outside catalog)" as Archived
+Available --> Archived : archive()\n[no active loan or reservation]
+note right of Archived
+  Archived flag is true; underlying state
+  remains Available. History is retained.
+end note
 
 note left of Available
     Book can be borrowed
