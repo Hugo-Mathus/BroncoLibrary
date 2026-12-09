@@ -1,0 +1,21 @@
+@startuml
+interface BookState {
++borrow(book: Book): void
++returnBook(book: Book, hasReservations: boolean): void
++releaseReservation(book: Book): void
++getStatus(): String
+}
+abstract class Book
+class AvailableState
+class BorrowedState
+class ReservedState
+Book --> BookState
+BookState <|.. AvailableState
+BookState <|.. BorrowedState
+BookState <|.. ReservedState
+AvailableState ..> BorrowedState
+BorrowedState ..> AvailableState
+BorrowedState ..> ReservedState
+ReservedState ..> AvailableState
+ReservedState ..> BorrowedState
+@enduml

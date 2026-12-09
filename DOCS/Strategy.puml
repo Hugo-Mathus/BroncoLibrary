@@ -1,0 +1,16 @@
+@startuml
+interface BorrowingStrategy {
++getBorrowLimit(): int
++getLoanDays(): int
++getDailyFineRate(): BigDecimal
+}
+class StudentBorrowingStrategy
+class FacultyBorrowingStrategy
+class Member
+class LibraryConfiguration
+BorrowingStrategy <|.. StudentBorrowingStrategy
+BorrowingStrategy <|.. FacultyBorrowingStrategy
+Member --> BorrowingStrategy
+StudentBorrowingStrategy ..> LibraryConfiguration
+FacultyBorrowingStrategy ..> LibraryConfiguration
+@enduml
