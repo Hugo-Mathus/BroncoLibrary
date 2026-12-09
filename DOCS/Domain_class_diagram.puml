@@ -1,0 +1,104 @@
+
+@startuml
+ 'This diagram defines the main objects of BroncoLibrary,
+ 'their attributes, methods, and relationships.
+ 'It will serve as the foundation for our Java implementation.
+title BroncoLibrary - Domain Class Diagram
+
+skinparam classAttributeIconSize 0
+
+abstract class Book {
+    - id: String
+    - isbn: String
+    - title: String
+    - author: String
+    - publisher: String
+    - publicationYear: int
+    - state: BookState
+
+    + getId(): String
+    + getTitle(): String
+    + getAuthor(): String
+    + getIsbn(): String
+    + getState(): BookState
+    + borrow(): void
+    + returnBook(hasReservations: boolean): void
+    + releaseReservation(): void
+}
+
+class Textbook
+class Novel
+class Magazine
+
+class Member {
+    - id: String
+    - name: String
+    - email: String
+    - borrowingStrategy: BorrowingStrategy
+    - notifications: List<String>
+
+    + getId(): String
+    + getName(): String
+    + getBorrowingStrategy(): BorrowingStrategy
+    + update(message: String): void
+    + getNotifications(): List<String>
+}
+
+class Loan {
+    - id: String
+    - book: Book
+    - member: Member
+    - borrowDate: LocalDate
+    - dueDate: LocalDate
+    - returnDate: LocalDate
+    - dailyFineRate: BigDecimal
+
+    + isActive(): boolean
+    + calculateFine(date: LocalDate): BigDecimal
+    + close(date: LocalDate): void
+}
+
+class Reservation {
+    - id: String
+    - book: Book
+    - member: Member
+    - reservationDate: LocalDate
+    - status: ReservationStatus
+
+    + markReady(): void
+    + fulfill(): void
+    + cancel(): void
+}
+
+enum ReservationStatus {
+    WAITING
+    READY
+    FULFILLED
+    CANCELLED
+}
+
+interface BookState
+interface BorrowingStrategy
+interface BookObserver
+
+' Inheritance
+Book <|-- Textbook
+Book <|-- Novel
+Book <|-- Magazine
+
+' Associations
+Book --> BookState
+Member --> BorrowingStrategy
+
+' Interface implementation
+BookObserver <|.. Member
+
+' Multiplicity relationships
+Loan "0..*" --> "1" Book
+Loan "0..*" --> "1" Member
+
+Reservation "0..*" --> "1" Book
+Reservation "0..*" --> "1" Member
+Reservation --> ReservationStatus
+
+@enduml

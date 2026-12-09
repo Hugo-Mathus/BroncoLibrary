@@ -1,0 +1,143 @@
+
+@startuml
+
+title BroncoLibrary - Application Services Class Diagram
+
+skinparam classAttributeIconSize 0
+
+class LibraryMenu {
+    - facade: LibraryFacade
+    + run(): void
+}
+
+class LibraryFacade {
+    - catalogService: CatalogService
+    - memberService: MemberService
+    - loanService: LoanService
+    - reservationService: ReservationService
+    - repository: LibraryRepository
+    - libraryData: LibraryData
+
+    + addBook(book: Book): void
+    + removeBook(bookId: String): void
+    + searchBooks(query: String): List<Book>
+    + getAllBooks(): List<Book>
+
+    + registerMember(member: Member): void
+
+    + borrowBook(memberId: String, bookId: String): Loan
+    + returnBook(memberId: String, bookId: String): BigDecimal
+    + getActiveLoans(): List<Loan>
+    + getBorrowingHistory(memberId: String): List<Loan>
+
+    + reserveBook(memberId: String, bookId: String): Reservation
+    + cancelReservation(memberId: String, bookId: String): void
+    + getReservations(): List<Reservation>
+    + getNotifications(memberId: String): List<String>
+
+    - saveData(): void
+}
+
+class CatalogService {
+    - libraryData: LibraryData
+
+    + addBook(book: Book): void
+    + removeBook(bookId: String): void
+    + findBook(bookId: String): Book
+    + searchBooks(query: String): List<Book>
+    + getAllBooks(): List<Book>
+}
+
+class MemberService {
+    - libraryData: LibraryData
+
+    + registerMember(member: Member): void
+    + findMember(memberId: String): Member
+    + getAllMembers(): List<Member>
+}
+
+class LoanService {
+    - libraryData: LibraryData
+    - reservationService: ReservationService
+
+    + borrowBook(member: Member, book: Book): Loan
+    + returnBook(member: Member, book: Book): BigDecimal
+    + getActiveLoans(): List<Loan>
+    + getBorrowingHistory(memberId: String): List<Loan>
+
+    - countActiveLoans(member: Member): int
+    - findActiveLoan(member: Member, book: Book): Loan
+}
+
+class ReservationService {
+    - libraryData: LibraryData
+    - notifier: ReservationNotifier
+
+    + reserveBook(member: Member, book: Book): Reservation
+    + cancelReservation(member: Member, book: Book): void
+    + fulfillReservation(member: Member, book: Book): void
+    + onBookReturned(book: Book): void
+    + canBorrow(member: Member, book: Book): boolean
+    + getReservations(book: Book): List<Reservation>
+    + getReservations(): List<Reservation>
+
+    - findNextReservation(book: Book): Reservation
+}
+
+class LibraryData {
+    - books: List<Book>
+    - members: List<Member>
+    - loans: List<Loan>
+    - reservations: List<Reservation>
+
+    + getBooks(): List<Book>
+    + getMembers(): List<Member>
+    + getLoans(): List<Loan>
+    + getReservations(): List<Reservation>
+}
+
+interface LibraryRepository {
+    + save(data: LibraryData): void
+    + load(): LibraryData
+}
+
+class FileStorageAdapter
+class ReservationNotifier
+
+abstract class Book
+class Member
+class Loan
+class Reservation
+
+' Presentation layer
+LibraryMenu --> LibraryFacade
+
+' Facade relationships
+LibraryFacade --> CatalogService
+LibraryFacade --> MemberService
+LibraryFacade --> LoanService
+LibraryFacade --> ReservationService
+LibraryFacade --> LibraryRepository
+LibraryFacade --> LibraryData
+
+' Shared application data
+CatalogService --> LibraryData
+MemberService --> LibraryData
+LoanService --> LibraryData
+ReservationService --> LibraryData
+
+' Service communication
+LoanService --> ReservationService
+ReservationService --> ReservationNotifier
+
+' Persistence
+LibraryRepository <|.. FileStorageAdapter
+FileStorageAdapter ..> LibraryData
+
+' Domain relationships
+LibraryData "1" o--> "0..*" Book
+LibraryData "1" o--> "0..*" Member
+LibraryData "1" o--> "0..*" Loan
+LibraryData "1" o--> "0..*" Reservation
+
+@enduml

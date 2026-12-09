@@ -1,0 +1,86 @@
+
+@startuml
+
+title BroncoLibrary - Borrow Book Sequence Diagram
+
+actor "Library Member" as User
+
+participant LibraryMenu as UI
+participant LibraryFacade as F
+participant MemberService as MS
+participant CatalogService as CS
+participant LoanService as LS
+participant BorrowingStrategy as BS
+participant ReservationService as RS
+participant Book as B
+participant BookState as ST
+participant LibraryRepository as RP
+
+User -> UI : Select borrow book
+User -> UI : Enter member ID and book ID
+
+UI -> F : borrowBook(memberId, bookId)
+
+F -> MS : findMember(memberId)
+MS --> F : member
+
+F -> CS : findBook(bookId)
+CS --> F : book
+
+alt Member or book does not exist
+
+    F --> UI : Error
+    UI --> User : Display error message
+
+else Valid member and book
+
+    F -> LS : borrowBook(member, book)
+
+    LS -> LS : countActiveLoans(member)
+
+    LS -> BS : getBorrowLimit()
+    BS --> LS : borrowing limit
+
+    LS -> RS : canBorrow(member, book)
+    RS --> LS : eligibility
+
+    alt Borrowing limit reached or book unavailable
+
+        LS --> F : Operation rejected
+        F --> UI : Error
+        UI --> User : Display error message
+
+    else Member eligible to borrow
+
+        LS -> BS : getLoanDays()
+        BS --> LS : loan duration
+
+        LS -> BS : getDailyFineRate()
+        BS --> LS : daily fine rate
+
+        LS -> B : borrow()
+        B -> ST : borrow(book)
+        ST -> B : setState(new BorrowedState())
+        ST --> B : Complete
+        B --> LS : Complete
+
+        LS -> LS : Create and record loan
+
+        LS -> RS : fulfillReservation(member, book)
+        RS --> LS : Complete
+
+        LS --> F : loan
+
+        F -> F : saveData()
+        F -> RP : save(libraryData)
+
+        RP --> F : Data saved
+
+        F --> UI : loan
+        UI --> User : Display confirmation and due date
+
+    end
+
+end
+
+@enduml

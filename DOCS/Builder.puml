@@ -1,0 +1,56 @@
+
+@startuml
+
+title BroncoLibrary - Builder Pattern
+
+skinparam classAttributeIconSize 0
+
+class BookBuilder {
+    - id: String
+    - isbn: String
+    - title: String
+    - author: String
+    - publisher: String
+    - publicationYear: int
+
+    + setId(id: String): BookBuilder
+    + setIsbn(isbn: String): BookBuilder
+    + setTitle(title: String): BookBuilder
+    + setAuthor(author: String): BookBuilder
+    + setPublisher(publisher: String): BookBuilder
+    + setPublicationYear(year: int): BookBuilder
+
+    + build(factory: BookFactory): Book
+    - validate(): void
+}
+
+abstract class Book {
+    - id: String
+    - isbn: String
+    - title: String
+    - author: String
+    - publisher: String
+    - publicationYear: int
+    - state: BookState
+
+    # Book(builder: BookBuilder)
+}
+
+abstract class BookFactory {
+    + {abstract} createBook(builder: BookBuilder): Book
+}
+
+class Textbook
+class Novel
+class Magazine
+
+Book <|-- Textbook
+Book <|-- Novel
+Book <|-- Magazine
+
+BookBuilder ..> BookFactory : delegates creation
+BookFactory ..> Book : creates
+BookBuilder ..> Book : builds
+Book ..> BookBuilder : reads attributes
+
+@enduml

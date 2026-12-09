@@ -1,0 +1,93 @@
+
+@startuml
+
+title BroncoLibrary - Borrow Book Activity Diagram
+
+start
+
+:Select borrow book;
+:Enter member ID and book ID;
+
+if (Member exists?) then (Yes)
+
+    if (Book exists?) then (Yes)
+
+        :Retrieve borrowing strategy;
+        :Count active loans;
+
+        if (Borrowing limit reached?) then (Yes)
+
+            :Display borrowing limit error;
+
+        else (No)
+
+            :Check book state and reservation eligibility;
+
+            if (Member eligible to borrow?) then (Yes)
+
+                :Retrieve loan duration;
+                :Retrieve daily fine rate;
+                :Calculate due date;
+
+                :Change book state to BORROWED;
+                :Create loan;
+                :Add loan to LibraryData;
+
+                if (Member has a ready reservation?) then (Yes)
+
+                    :Mark reservation as FULFILLED;
+                    :Unsubscribe member from notifications;
+
+                else (No)
+                endif
+
+                :Save library data;
+                :Display loan confirmation and due date;
+
+            else (No)
+
+                :Display book unavailable message;
+
+                if (Member wants to reserve book?) then (Yes)
+
+                    :Validate reservation eligibility;
+
+                    if (Reservation is valid?) then (Yes)
+
+                        :Create reservation with WAITING status;
+                        :Add reservation to waiting queue;
+                        :Subscribe member as observer;
+                        :Save library data;
+                        :Display reservation confirmation;
+
+                    else (No)
+
+                        :Display reservation error;
+
+                    endif
+
+                else (No)
+
+                    :Cancel borrowing request;
+
+                endif
+
+            endif
+
+        endif
+
+    else (No)
+
+        :Display book not found error;
+
+    endif
+
+else (No)
+
+    :Display member not found error;
+
+endif
+
+stop
+
+@enduml

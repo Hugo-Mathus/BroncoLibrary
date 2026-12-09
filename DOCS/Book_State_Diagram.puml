@@ -1,0 +1,50 @@
+
+@startuml
+
+title BroncoLibrary - Book State Machine Diagram
+
+state "Available" as Available
+state "Borrowed" as Borrowed
+state "Reserved" as Reserved
+
+[*] --> Available : Book added to catalog
+
+Available --> Borrowed : borrow()\n[member eligible]
+
+Borrowed --> Borrowed : reserveBook()\n[valid reservation]
+
+Borrowed --> Borrowed : cancelReservation()
+
+Borrowed --> Available : returnBook(false)\n[no waiting reservations]
+
+Borrowed --> Reserved : returnBook(true)\n[waiting reservations exist]\n/ Mark next reservation READY
+
+Reserved --> Borrowed : borrow()\n[eligible reservation holder]\n/ Fulfill reservation
+
+Reserved --> Reserved : reserveBook()\n[valid reservation]
+
+Reserved --> Reserved : cancelReservation()\n[other reservation is ready]
+
+Reserved --> Reserved : cancelReservation()\n[ready reservation cancelled and queue not empty]\n/ Notify next member
+
+Reserved --> Available : releaseReservation()\n[last active reservation cancelled]
+
+Available --> [*] : Remove book from catalog
+
+note left of Available
+    Book can be borrowed
+    by any eligible member.
+end note
+
+note left of Borrowed
+    Book has an active loan.
+    Other members can reserve it.
+end note
+
+note left of Reserved
+    Book is waiting for collection.
+    Only the reservation holder
+    can borrow it.
+end note
+
+@enduml

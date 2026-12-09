@@ -1,0 +1,53 @@
+
+@startuml
+
+title BroncoLibrary - Observer Pattern
+
+skinparam classAttributeIconSize 0
+
+interface BookObserver {
+    + update(message: String): void
+}
+
+class Member {
+    - id: String
+    - name: String
+    - email: String
+    - notifications: List<String>
+
+    + update(message: String): void
+    + getNotifications(): List<String>
+}
+
+class ReservationNotifier {
+    - observers: Map<String, List<BookObserver>>
+
+    + subscribe(bookId: String, observer: BookObserver): void
+    + unsubscribe(bookId: String, observer: BookObserver): void
+    + notifyObserver(bookId: String, observer: BookObserver, message: String): void
+}
+
+class ReservationService {
+    - notifier: ReservationNotifier
+
+    + reserveBook(member: Member, book: Book): Reservation
+    + onBookReturned(book: Book): void
+    + fulfillReservation(member: Member, book: Book): void
+    + cancelReservation(member: Member, book: Book): void
+}
+
+class LoanService {
+    + returnBook(member: Member, book: Book): BigDecimal
+}
+
+' Concrete observer
+BookObserver <|.. Member
+
+' Subject and observers
+ReservationNotifier "1" o--> "0..*" BookObserver : subscribers
+
+' Service relationships
+ReservationService --> ReservationNotifier : uses
+LoanService --> ReservationService : triggers notification
+
+@enduml

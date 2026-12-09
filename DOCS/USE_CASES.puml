@@ -1,0 +1,39 @@
+
+@startuml
+left to right direction
+
+actor  Member
+actor Librarian
+
+rectangle BroncoLibrary {
+    usecase "Search Books" as UC1
+    usecase "View Catalog" as UC2
+    usecase "Borrow Book" as UC3
+    usecase "Return Book" as UC4
+    usecase "Reserve Book" as UC5
+    usecase "View Borrowing History" as UC6
+    usecase "View Notifications" as UC7
+    usecase "Add Book" as UC8
+    usecase "Remove Book" as UC9
+    usecase "Register Member" as UC10
+    usecase "View Active Loans" as UC11
+    usecase "View Reservations" as UC12
+}
+
+Member -- UC1
+Member -- UC2
+Member -- UC3
+Member -- UC4
+Member -- UC5
+Member -- UC6
+Member -- UC7
+
+UC1 -- Librarian
+UC2 -- Librarian
+UC8 -- Librarian
+UC9 -- Librarian
+UC10 -- Librarian
+UC11 -- Librarian
+UC12 -- Librarian
+
+@enduml

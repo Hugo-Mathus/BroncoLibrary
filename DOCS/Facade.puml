@@ -1,0 +1,57 @@
+
+@startuml
+
+title BroncoLibrary - Facade Pattern
+
+skinparam classAttributeIconSize 0
+
+class LibraryMenu {
+    - facade: LibraryFacade
+
+    + run(): void
+}
+
+class LibraryFacade {
+    - catalogService: CatalogService
+    - memberService: MemberService
+    - loanService: LoanService
+    - reservationService: ReservationService
+    - repository: LibraryRepository
+
+    + addBook(book: Book): void
+    + removeBook(bookId: String): void
+    + searchBooks(query: String): List<Book>
+    + getAllBooks(): List<Book>
+
+    + registerMember(member: Member): void
+
+    + borrowBook(memberId: String, bookId: String): Loan
+    + returnBook(memberId: String, bookId: String): BigDecimal
+    + getActiveLoans(): List<Loan>
+    + getBorrowingHistory(memberId: String): List<Loan>
+
+    + reserveBook(memberId: String, bookId: String): Reservation
+    + cancelReservation(memberId: String, bookId: String): void
+    + getReservations(): List<Reservation>
+
+    + getNotifications(memberId: String): List<String>
+
+    - saveData(): void
+}
+
+class CatalogService
+class MemberService
+class LoanService
+class ReservationService
+
+interface LibraryRepository
+
+LibraryMenu --> LibraryFacade : uses
+
+LibraryFacade --> CatalogService
+LibraryFacade --> MemberService
+LibraryFacade --> LoanService
+LibraryFacade --> ReservationService
+LibraryFacade --> LibraryRepository : saves data
+
+@enduml

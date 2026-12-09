@@ -1,0 +1,37 @@
+
+@startuml
+
+title BroncoLibrary - Singleton Pattern
+
+skinparam classAttributeIconSize 0
+
+class LibraryConfiguration {
+    - {static} instance: LibraryConfiguration
+    - studentBorrowLimit: int = 5
+    - facultyBorrowLimit: int = 10
+    - studentLoanDays: int = 14
+    - facultyLoanDays: int = 30
+    - studentFineRate: BigDecimal = 0.50
+    - facultyFineRate: BigDecimal = 0.25
+
+    - LibraryConfiguration()
+
+    + {static} getInstance(): LibraryConfiguration
+    + getStudentBorrowLimit(): int
+    + getFacultyBorrowLimit(): int
+    + getStudentLoanDays(): int
+    + getFacultyLoanDays(): int
+    + getStudentFineRate(): BigDecimal
+    + getFacultyFineRate(): BigDecimal
+}
+
+class StudentBorrowingStrategy
+
+class FacultyBorrowingStrategy
+
+LibraryConfiguration --> LibraryConfiguration : instance
+
+StudentBorrowingStrategy ..> LibraryConfiguration : uses
+FacultyBorrowingStrategy ..> LibraryConfiguration : uses
+
+@enduml

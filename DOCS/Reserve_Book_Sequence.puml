@@ -1,0 +1,79 @@
+
+@startuml
+
+title BroncoLibrary - Reserve Book Sequence Diagram
+
+actor "Library Member" as User
+
+participant LibraryMenu as UI
+participant LibraryFacade as F
+participant MemberService as MS
+participant CatalogService as CS
+participant ReservationService as RS
+participant Book as B
+participant ReservationNotifier as RN
+participant LibraryRepository as RP
+
+User -> UI : Select reserve book
+User -> UI : Enter member ID and book ID
+
+UI -> F : reserveBook(memberId, bookId)
+
+F -> MS : findMember(memberId)
+MS --> F : member
+
+F -> CS : findBook(bookId)
+CS --> F : book
+
+alt Member or book does not exist
+
+    F --> UI : Error
+    UI --> User : Display error message
+
+else Valid member and book
+
+    F -> RS : reserveBook(member, book)
+
+    RS -> B : getState()
+    B --> RS : current state
+
+    alt Book is available
+
+        RS --> F : Reservation not needed
+        F --> UI : Book is available
+        UI --> User : Suggest borrowing the book
+
+    else Book is borrowed or reserved
+
+        RS -> RS : Validate reservation eligibility
+
+        alt Duplicate reservation or member already holds book
+
+            RS --> F : Operation rejected
+            F --> UI : Error
+            UI --> User : Display error message
+
+        else Valid reservation
+
+            RS -> RS : Create reservation with WAITING status
+            RS -> RS : Add reservation to LibraryData
+
+            RS -> RN : subscribe(bookId, member)
+            RN --> RS : Subscription registered
+
+            RS --> F : reservation
+
+            F -> F : saveData()
+            F -> RP : save(libraryData)
+            RP --> F : Data saved
+
+            F --> UI : reservation
+            UI --> User : Display reservation confirmation
+
+        end
+
+    end
+
+end
+
+@enduml

@@ -1,0 +1,111 @@
+
+@startuml
+
+title BroncoLibrary - Monolithic Component Diagram
+
+skinparam componentStyle uml2
+
+actor "Library Member" as Member
+actor "Librarian" as Librarian
+
+package "BroncoLibrary.jar - Monolithic Application" {
+
+    component "Presentation Layer" as UI {
+        component "Main" as Main
+        component "LibraryMenu" as Menu
+    }
+
+    component "Application Layer" as Application {
+        component "LibraryFacade" as Facade
+        component "CatalogService" as Catalog
+        component "MemberService" as Members
+        component "LoanService" as Loans
+        component "ReservationService" as Reservations
+    }
+
+    component "Domain Layer" as Domain {
+        component "Book" as Book
+        component "Member" as MemberModel
+        component "Loan" as Loan
+        component "Reservation" as Reservation
+    }
+
+    component "Design Patterns" as Patterns {
+        component "Factory Method" as Factory
+        component "Builder" as Builder
+        component "Singleton" as Singleton
+        component "Strategy" as Strategy
+        component "Observer" as Observer
+        component "State" as State
+    }
+
+    component "Shared Application Data" as Data {
+        component "LibraryData" as LibraryData
+    }
+
+    component "Persistence Layer" as Persistence {
+        interface "LibraryRepository" as Repository
+        component "FileStorageAdapter" as Adapter
+        component "FileStorage" as Storage
+    }
+
+}
+
+artifact "library-data.json" as JSON
+
+' User interaction
+Member --> Menu
+Librarian --> Menu
+
+' Presentation
+Main --> Menu
+Main ..> Repository : loads data
+Menu --> Facade
+
+' Application services
+Facade --> Catalog
+Facade --> Members
+Facade --> Loans
+Facade --> Reservations
+
+Loans --> Reservations
+
+' Domain dependencies
+Catalog ..> Book
+Members ..> MemberModel
+Loans ..> Loan
+Loans ..> Book
+Reservations ..> Reservation
+
+' Design pattern dependencies
+Menu ..> Builder
+Builder ..> Factory
+Factory ..> Book
+
+Loans ..> Strategy
+MemberModel --> Strategy
+Strategy ..> Singleton
+
+Reservations --> Observer
+Observer ..> MemberModel
+
+Book --> State
+State ..> Book
+
+' Shared data
+Facade --> LibraryData
+Catalog --> LibraryData
+Members --> LibraryData
+Loans --> LibraryData
+Reservations --> LibraryData
+
+LibraryData ..> Domain
+
+' Persistence
+Facade --> Repository : saves data
+Adapter ..|> Repository
+Adapter ..> LibraryData : converts data
+Adapter --> Storage
+Storage --> JSON : reads and writes
+
+@enduml

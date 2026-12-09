@@ -1,0 +1,62 @@
+
+@startuml
+
+title BroncoLibrary - Adapter Pattern
+
+skinparam classAttributeIconSize 0
+
+interface LibraryRepository {
+    + save(data: LibraryData): void
+    + load(): LibraryData
+}
+
+class FileStorageAdapter {
+    - storage: FileStorage
+
+    + FileStorageAdapter(storage: FileStorage)
+    + save(data: LibraryData): void
+    + load(): LibraryData
+
+    - serialize(data: LibraryData): String
+    - deserialize(content: String): LibraryData
+}
+
+class FileStorage {
+    - filePath: Path
+
+    + FileStorage(filePath: Path)
+    + write(content: String): void
+    + read(): String
+    + exists(): boolean
+}
+
+class LibraryData {
+    - books: List<Book>
+    - members: List<Member>
+    - loans: List<Loan>
+    - reservations: List<Reservation>
+
+    + getBooks(): List<Book>
+    + getMembers(): List<Member>
+    + getLoans(): List<Loan>
+    + getReservations(): List<Reservation>
+}
+
+class LibraryFacade {
+    - repository: LibraryRepository
+    - libraryData: LibraryData
+
+    - saveData(): void
+}
+
+LibraryRepository <|.. FileStorageAdapter
+
+FileStorageAdapter --> FileStorage : adapts
+FileStorageAdapter ..> LibraryData : converts
+
+LibraryFacade --> LibraryRepository : uses
+LibraryFacade --> LibraryData
+
+LibraryRepository ..> LibraryData
+
+@enduml

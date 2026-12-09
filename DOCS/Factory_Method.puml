@@ -1,0 +1,51 @@
+
+@startuml
+
+title BroncoLibrary - Factory Method Pattern
+
+skinparam classAttributeIconSize 0
+
+abstract class BookFactory {
+    + {abstract} createBook(builder: BookBuilder): Book
+}
+
+class TextbookFactory {
+    + createBook(builder: BookBuilder): Book
+}
+
+class NovelFactory {
+    + createBook(builder: BookBuilder): Book
+}
+
+class MagazineFactory {
+    + createBook(builder: BookBuilder): Book
+}
+
+abstract class Book
+
+class Textbook
+class Novel
+class Magazine
+
+class BookBuilder
+
+' Factory inheritance
+BookFactory <|-- TextbookFactory
+BookFactory <|-- NovelFactory
+BookFactory <|-- MagazineFactory
+
+' Product inheritance
+Book <|-- Textbook
+Book <|-- Novel
+Book <|-- Magazine
+
+' Object creation
+TextbookFactory ..> Textbook : creates
+NovelFactory ..> Novel : creates
+MagazineFactory ..> Magazine : creates
+
+' Dependencies
+BookFactory ..> BookBuilder : uses
+BookFactory ..> Book : returns
+
+@enduml
