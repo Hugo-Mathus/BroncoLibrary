@@ -50,12 +50,9 @@ public final class ReservationService {
 
     public boolean canBorrow(Member member, Book book) {
         if (book.isArchived()) return false;
-        return switch (book.getState().getBookStatus()) {
-            case AVAILABLE -> true;
-            case RESERVED -> getReservations(book).stream().anyMatch(r -> r.getMember() == member
-                    && r.getStatus() == ReservationStatus.READY);
-            case BORROWED -> false;
-        };
+        boolean hasReadyReservation = getReservations(book).stream()
+                .anyMatch(r -> r.getMember() == member && r.getStatus() == ReservationStatus.READY);
+        return book.getState().canBorrow(hasReadyReservation);
     }
 
     public void fulfillReservation(Member member, Book book) {

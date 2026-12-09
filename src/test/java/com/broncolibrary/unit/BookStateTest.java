@@ -39,4 +39,12 @@ class BookStateTest {
         assertThrows(IllegalStateException.class, book::borrow);
         assertThrows(IllegalStateException.class, book::releaseReservation);
     }
+    @Test void borrowingEligibilityIsDelegatedToState() {
+        assertTrue(new AvailableState().canBorrow(false));
+        assertTrue(new AvailableState().canBorrow(true));
+        assertFalse(new BorrowedState().canBorrow(false));
+        assertFalse(new BorrowedState().canBorrow(true));
+        assertFalse(new ReservedState().canBorrow(false));
+        assertTrue(new ReservedState().canBorrow(true));
+    }
 }
