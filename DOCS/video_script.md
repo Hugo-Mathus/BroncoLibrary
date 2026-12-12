@@ -2,19 +2,18 @@
 
 **CS 3560 | Part 1: Monolithic Application**
 
-**Maximum duration:** 5 minutes. **Target:** 4 minutes and 40 seconds.
+**Maximum duration:** 5 minutes. **Target:** 5 minutes (rehearse to finish slightly earlier).
 
 ## Recording schedule
 
 | Time | Section |
 |---|---|
 | 0:00–0:30 | Introduction and requirements |
-| 0:30–1:00 | Architecture and UML |
-| 1:00–2:30 | Eight design patterns |
-| 2:30–3:10 | Code execution flow |
-| 3:10–3:50 | Refactoring and testing |
-| 3:50–4:40 | Live demonstration and conclusion |
-| 4:40–5:00 | Buffer |
+| 0:30–1:20 | Architecture and Component Diagram |
+| 1:20–2:50 | Eight design patterns |
+| 2:50–3:30 | Code execution flow |
+| 3:30–4:10 | Refactoring and testing |
+| 4:10–5:00 | Live demonstration and conclusion |
 
 ## 1. Introduction and requirements (0:00–0:30)
 
@@ -26,17 +25,38 @@ The application has two main actors: library members and librarians. Members can
 
 The system also supports different borrowing policies for students and faculty, overdue fines, reservation notifications, and persistent data storage.
 
-## 2. Architecture and UML (0:30–1:00)
+## 2. Architecture and Component Diagram (0:30–1:20)
 
-**Show:** Component Diagram, Domain Class Diagram and AI_PROMPTS.md.
+**Show:** Rendered Component Diagram, and briefly display AI_PROMPTS.md as evidence of the design instructions.
 
-I selected a layered monolithic architecture because the application does not require distributed communication.
+For BroncoLibrary, I selected a layered monolithic architecture, where all components execute within a single JVM and are packaged into one deployable JAR.
 
-It consists of four main layers: presentation, application, domain, and persistence. All components communicate through Java method calls and execute within a single JVM as one deployable application.
+As shown in the component diagram, library members and librarians interact with the presentation layer through LibraryMenu.
 
-Before generating the code with ChatGPT, I defined the requirements, use cases, architecture, and UML diagrams. I used these as instructions to guide the implementation and preserve the intended design.
+The menu communicates with LibraryFacade, which acts as the entry point to the application layer and coordinates the catalog, member, loan, and reservation services.
 
-## 3. Eight design patterns (1:00–2:30)
+These services operate on domain objects, such as books, members, loans, and reservations, and share a common LibraryData instance.
+
+The persistence layer uses the LibraryRepository interface and FileStorageAdapter to convert domain objects into JSON through Gson and store them locally.
+
+The diagram also shows how the design patterns support different components of the architecture.
+
+I chose this architecture because it provides separation of concerns without introducing the complexity of distributed communication. All components communicate through local Java method calls.
+
+### What to point at (not narration)
+
+| Component | What to emphasize |
+|---|---|
+| Actors | Members and librarians interact with the same interface. |
+| Presentation Layer | Main initializes the application; LibraryMenu handles interaction. |
+| Application Layer | LibraryFacade coordinates the four business services. |
+| Domain Layer | Represents the main business entities. |
+| Shared Application Data | Services operate on the same LibraryData instance. |
+| Persistence Layer | Repository, Adapter, Gson and JSON storage. |
+| Design Patterns | Support object creation, policies, notifications and state management. |
+| Outer boundary | All components belong to one deployable application. |
+
+## 3. Eight design patterns (1:20–2:50)
 
 **Show:** The corresponding Java classes while explaining each pattern.
 
@@ -75,7 +95,7 @@ Each pattern addresses a specific requirement while improving separation of resp
 
 Do not read every method; show the relevant code while explaining its purpose.
 
-## 4. Code execution flow (2:30–3:10)
+## 4. Code execution flow (2:50–3:30)
 
 **Show:** Borrow Book Sequence Diagram, LibraryFacade.java and LoanService.java.
 
@@ -89,7 +109,7 @@ If the request is valid, a loan is created, the book transitions to BorrowedStat
 
 Finally, the console displays the borrowing confirmation and due date. This demonstrates how multiple design patterns collaborate within a single request.
 
-## 5. Refactoring and testing (3:10–3:50)
+## 5. Refactoring and testing (3:30–4:10)
 
 **Show:** REFACTORING.md, GitHub commits and JUnit results.
 
@@ -116,7 +136,7 @@ Each refactoring was committed separately and verified through automated testing
 | `return books;` | `return List.copyOf(books);` |
 | State switch statement | `state.canBorrow()` |
 
-## 6. Live demonstration and conclusion (3:50–4:40)
+## 6. Live demonstration and conclusion (4:10–5:00)
 
 **Show:** Running BroncoLibrary application.
 
