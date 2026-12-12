@@ -58,42 +58,64 @@ I chose this architecture because it provides separation of concerns without int
 
 ## 3. Eight design patterns (1:20–2:50)
 
-**Show:** The corresponding Java classes while explaining each pattern.
+**Show:** The corresponding Java classes while explaining each pattern. The narration is expanded; rehearse this section at a natural pace and use the code cues below rather than reading extra code aloud.
 
-For this application, I selected eight design patterns.
+### Creational patterns
 
-Starting with the creational patterns, I used **Factory Method** through BookFactory and its concrete factories to create different book categories without exposing their construction details.
+**Factory Method**
 
-I used **Builder** through BookBuilder to simplify the construction and validation of books with multiple attributes.
+I used Factory Method because the library supports textbooks, novels, and magazines. BookFactory declares createBook, and each concrete factory overrides it to instantiate its corresponding subclass. This keeps book construction separate from the client.
 
-I selected **Singleton** through LibraryConfiguration to maintain one shared configuration containing borrowing limits, loan durations, and fine rates.
+**Builder**
 
-For the structural patterns, I used **Facade** through LibraryFacade to provide a unified interface between the console and the application services.
+BookBuilder collects book attributes through chainable setters that return the builder itself. Its build method validates the required fields and passes the builder to the selected factory. This avoids long constructors and supports optional attributes.
 
-I selected **Adapter** through FileStorageAdapter to convert domain objects into JSON, separating business logic from file storage.
+**Singleton**
 
-For the behavioral patterns, I used **Strategy** through BorrowingStrategy to implement different borrowing policies for students and faculty without duplicating the borrowing workflow.
+LibraryConfiguration has a private constructor, one static final instance, and a getInstance method. Both borrowing strategies access this same configuration, keeping loan durations, borrowing limits, and fine rates consistent.
 
-I selected **Observer** through ReservationNotifier and BookObserver to notify members when their reserved books become available.
+### Structural patterns
 
-Finally, I used **State** through BookState and its three concrete implementations to encapsulate the behavior and transitions of available, borrowed, and reserved books.
+**Facade**
 
-Each pattern addresses a specific requirement while improving separation of responsibilities and maintainability.
+LibraryMenu calls LibraryFacade rather than individual services. For example, borrowBook resolves the member and book, delegates to LoanService, and uses the shared change method to save successful updates. This reduces coupling and centralizes persistence coordination.
+
+**Adapter**
+
+FileStorageAdapter implements LibraryRepository and wraps FileStorage. Its save method converts domain data into JSON using Gson, while load reconstructs the objects. This adapts text-based storage to the domain-oriented repository interface.
+
+### Behavioral patterns
+
+**Strategy**
+
+Each Member holds a BorrowingStrategy. LoanService calls its policy methods instead of checking membership types. Student and faculty strategies provide different borrowing limits, loan periods, and fine rates while sharing the same borrowing workflow.
+
+**Observer**
+
+Members implement BookObserver and subscribe through ReservationNotifier when reserving a book. On return, ReservationService selects the next waiting reservation, and the notifier calls that member's update method. This separates notification delivery from reservation rules.
+
+**State**
+
+Book delegates operations to its BookState. AvailableState permits borrowing, BorrowedState rejects it, and ReservedState requires a ready reservation through canBorrow. On return, BorrowedState selects the next state based on waiting reservations, encapsulating state-dependent behavior.
 
 ### Code to display (not narration)
 
 | Pattern | Class | Highlight |
 |---|---|---|
-| Factory Method | BookFactory | createBook() |
-| Builder | BookBuilder | build() |
-| Singleton | LibraryConfiguration | getInstance() |
-| Facade | LibraryFacade | Service dependencies |
-| Adapter | FileStorageAdapter | save() and load() |
-| Strategy | BorrowingStrategy | Policy methods |
-| Observer | ReservationNotifier | notifyObserver() |
-| State | BookState | Concrete state implementations |
+| Factory Method | BookFactory, TextbookFactory | Abstract createBook method and overridden creation of Textbook |
+| Builder | BookBuilder | setTitle returns this; build calls validate and factory.createBook(this) |
+| Singleton | LibraryConfiguration | Static final INSTANCE, private constructor, getInstance |
+| Facade | LibraryFacade | borrowBook, change and saveData |
+| Adapter | FileStorageAdapter | Implements LibraryRepository; save calls storage.write(serialize(data)); load deserializes stored text |
+| Strategy | Member, BorrowingStrategy, LoanService | Member stores the strategy; LoanService calls getBorrowLimit, getLoanDays and getDailyFineRate |
+| Observer | ReservationService, ReservationNotifier, Member | makeReady, notifyObserver, update; only the selected subscribed member is notified |
+| State | BookState, AvailableState, BorrowedState, ReservedState | canBorrow and returnBook transitions; ReservationService supplies the ready-reservation flag |
 
-Do not read every method; show the relevant code while explaining its purpose.
+The expanded explanations take roughly 1:40–2:00 depending on speaking pace. To respect the five-minute maximum, avoid reading the code table and use the shorter spoken fallback below if rehearsal runs long.
+
+### Shorter spoken fallback (optional; use instead of the expanded narration)
+
+Factory Method delegates book creation to concrete factories. Builder collects and validates book attributes before calling the factory. Singleton provides one shared library policy configuration. Facade coordinates services and saves successful changes. Adapter translates between domain objects and JSON storage. Strategy allows student and faculty members to use different borrowing policies through the same interface. Observer notifies only the next eligible reservation holder through their update method. State encapsulates borrowing eligibility and transitions in concrete state classes, preventing invalid operations.
 
 ## 4. Code execution flow (2:50–3:30)
 
